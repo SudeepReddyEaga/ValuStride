@@ -8,14 +8,19 @@ import joblib
 import plotly.express as px
 from pathlib import Path
 
+BACKEND_URL = os.getenv("BACKEND_URL")
 API_HOST = os.getenv("API_HOST", "localhost")
 
-POSSIBLE_URLS = [
+candidate_urls = []
+if BACKEND_URL:
+    candidate_urls.append(BACKEND_URL)
+candidate_urls.extend([
     f"http://{API_HOST}:8000/predict",
     "http://host.docker.internal:8000/predict",
     "http://localhost:8000/predict",
     "http://127.0.0.1:8000/predict"
-]              
+])
+POSSIBLE_URLS = list(dict.fromkeys(candidate_urls))
 
 # 1. Page Configuration & Premium Theming Injections
 st.set_page_config(page_title="ValuStride Analytics Suite", layout="wide", initial_sidebar_state="collapsed")
@@ -31,7 +36,7 @@ st.markdown("""
     }
     div[data-testid="stForm"], .stTabs {
         background: rgba(17, 24, 39, 0.6) !important;
-        backdrop-filter: blur(16px saturate(180%)) !important;
+        backdrop-filter: blur(16px) saturate(180%) !important;
         border: 1px solid rgba(255, 255, 255, 0.08) !important;
         border-radius: 24px !important;
         padding: 2rem !important;
@@ -170,7 +175,7 @@ with tab1:
             response_data = None
             for url in POSSIBLE_URLS:
                 try:
-                    res = requests.post(url, json=payload, timeout=5)
+                    res = requests.post(url, json=payload, timeout=2)
                     if res.status_code == 200:
                         try:
                             response_data = res.json()
